@@ -42,12 +42,25 @@ jobs:
           done
           exit $fail
 
-      # Las cabeceras que pega el usuario no salen del navegador ni se guardan.
-      - name: Sin red, almacenamiento ni registros en el código
+      # Nada se guarda ni se registra. La única salida a la red es src/scripts/network.ts,
+      # que solo deja pasar peticiones a los resolutores de src/data/resolvers.ts.
+      - name: Sin almacenamiento, registros ni red fuera de network.ts
         run: |
-          if grep -rnE "fetch\(|XMLHttpRequest|sendBeacon|new WebSocket|localStorage\.|sessionStorage\.|indexedDB\.|document\.cookie|console\.(log|info|debug|warn)|\.innerHTML\s*=|history\.(push|replace)State" src --include='*.ts' --include='*.astro' --exclude='*.test.ts'; then
-            echo "Prohibido: la página no puede enviar, guardar ni registrar lo que escribe el usuario." && exit 1
+          if grep -rnE "XMLHttpRequest|sendBeacon|new WebSocket|localStorage\.|sessionStorage\.|indexedDB\.|document\.cookie|console\.(log|info|debug|warn)|\.innerHTML\s*=|insertAdjacentHTML|history\.(push|replace)State" src --include='*.ts' --include='*.astro' --exclude='*.test.ts'; then
+            echo "Prohibido: la página no puede guardar, registrar ni pintar HTML de lo que consulta el usuario." && exit 1
           fi
+          if grep -rnE "fetch\(" src --include='*.ts' --include='*.astro' --exclude='*.test.ts' --exclude-dir='__fixtures__' | grep -v '^src/scripts/network.ts:'; then
+            echo "Prohibido: solo src/scripts/network.ts puede hacer peticiones de red." && exit 1
+          fi
+
+      # Si cambia la lista de resolutores, connect-src tiene que cambiar en el mismo commit.
+      - name: connect-src coincide con los resolutores
+        run: |
+          for origin in $(grep -oE "url: 'https://[^/']+" src/data/resolvers.ts | sed "s/url: '//"); do
+            grep -q "connect-src[^;]*$origin" vercel.json || { echo "Falta $origin en connect-src de vercel.json"; exit 1; }
+          done
+          extra=$(grep -oE "connect-src [^;\"]*" vercel.json | tr ' ' '\n' | grep '^https://' | while read o; do grep -q "$o" src/data/resolvers.ts || echo "$o"; done)
+          if [ -n "$extra" ]; then echo "connect-src permite orígenes que no son resolutores: $extra"; exit 1; fi
 
       # Lighthouse CI sin subir resultados a ningún servicio externo (ver lighthouserc.json).
       - name: Lighthouse CI
