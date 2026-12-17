@@ -1,0 +1,20 @@
+---
+// Pestaña Microsoft 365 / Google: lo esperado frente a lo encontrado.
+// Los valores esperados están en data/providers.ts, con su fuente y fecha de revisión.
+// Lo pinta scripts/render-providers.ts con textContent.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<p id="providers-not-domain" class="rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60" hidden>
+	Estas comprobaciones son para dominios. Has consultado una IP.
+</p>
+<div id="providers-content" class="space-y-6">
+	<section aria-labelledby="providers-title" class={card}>
+		<h3 id="providers-title" class="signal">Proveedor de correo</h3>
+		<p id="providers-headline" class="mt-4 text-2xl font-bold">—</p>
+		<p class="mt-2 text-sm text-white/60">
+			Lo deducimos por los MX. Si el dominio no usa un proveedor, lo que falta aparece como «no encontrado», no como error.
+		</p>
+	</section>
+	<div id="providers-body" class="space-y-6"></div>
+</div>

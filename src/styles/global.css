@@ -202,8 +202,8 @@
   }
 
   /* Valores largos (TXT, DKIM): salto de línea en lugar de desplazamiento */
-  .data-table td.cell-wrap {
-    @apply min-w-[16rem] whitespace-normal break-all;
+  .data-table .cell-wrap {
+    @apply min-w-[14rem] max-w-[28rem] whitespace-pre-line [overflow-wrap:anywhere];
   }
 
   /* Cadena CNAME: nodos enlazados por flechas */

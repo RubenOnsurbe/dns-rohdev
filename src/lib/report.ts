@@ -2,6 +2,7 @@
 import type { Resolver } from '../data/resolvers';
 import type { ParsedInput } from './domain';
 import type { MailReport } from './mail-check';
+import type { ProviderReport } from './providers-check';
 import type { RecordsReport } from './records';
 
 export interface AnalysisState {
@@ -9,6 +10,6 @@ export interface AnalysisState {
 	resolver: Resolver | null;
 	records: RecordsReport | null;
 	mail: MailReport | null;
-	providers: unknown;
+	providers: ProviderReport[] | null;
 	compare: unknown;
 }

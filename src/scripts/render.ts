@@ -101,7 +101,7 @@ export function dataTable(caption: string, columns: Column[], rows: Child[][]): 
 		const tr = h('tr');
 		row.forEach((cell, i) => {
 			const col = columns[i] ?? { label: '' };
-			const el = col.rowHeader ? h('th') : h('td', col.wrap ? 'cell-wrap' : null);
+			const el = col.rowHeader ? h('th', col.wrap ? 'cell-wrap' : null) : h('td', col.wrap ? 'cell-wrap' : null);
 			if (col.rowHeader) (el as HTMLTableCellElement).scope = 'row';
 			if (cell !== null && cell !== undefined && cell !== false) el.append(typeof cell === 'string' ? document.createTextNode(cell) : cell);
 			tr.append(el);
