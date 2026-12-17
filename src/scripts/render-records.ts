@@ -21,7 +21,22 @@ function statusFor(t: TypeResult): { label: string; tone: StatusTone } {
 	}
 }
 
-function typeSection(t: TypeResult): HTMLElement {
+/**
+ * Sin CNAME: los alias suelen estar en los subdominios (www., ip.…), y el DNS no permite
+ * listar los subdominios de un dominio. Un dominio raíz, además, no puede tener CNAME.
+ */
+function cnameHint(name: string): HTMLParagraphElement {
+	const example = `www.${name}`;
+	return h(
+		'p',
+		'mt-2 text-sm text-white/60',
+		'Cada CNAME vive en un nombre concreto, normalmente un subdominio como ',
+		h('span', 'font-mono text-white/80', example),
+		'. El DNS no permite listar los subdominios de un dominio: consúltalos uno a uno. Un dominio raíz no puede tener CNAME (algunos proveedores lo simulan con «CNAME flattening» y lo publican como A y AAAA).',
+	);
+}
+
+function typeSection(t: TypeResult, name: string): HTMLElement {
 	const { label, tone } = statusFor(t);
 	const section = h('section', 'rounded-2xl border border-white/10 bg-white/5 p-6');
 	section.setAttribute('aria-label', `Registros ${t.type}`);
@@ -36,6 +51,7 @@ function typeSection(t: TypeResult): HTMLElement {
 	if (t.status !== 'ok') {
 		section.append(h('p', 'mt-3 text-white/80', t.message));
 		if (t.comment && (t.status === 'servfail' || t.status === 'dns-error')) section.append(h('p', 'mt-2 break-words font-mono text-xs text-white/60', `Resolutor: ${t.comment}`));
+		if (t.type === 'CNAME' && t.status === 'empty') section.append(cnameHint(name));
 		return section;
 	}
 	const withPriority = t.type === 'MX' || t.type === 'SRV';
@@ -88,7 +104,7 @@ export function renderRecords(input: ParsedInput, report: RecordsReport): void {
 
 	const order = (t: TypeResult) => (t.status === 'ok' ? 0 : t.status === 'error' || t.status === 'servfail' ? 1 : 2);
 	const sorted = [...report.results].sort((a, b) => order(a) - order(b));
-	replace(byId('records-tables'), ...sorted.map(typeSection));
+	replace(byId('records-tables'), ...sorted.map((t) => typeSection(t, report.name)));
 }
 
 export function clearRecords(): void {
