@@ -1,0 +1,47 @@
+---
+// Copia adaptada de porfolio-dev/src/components/Footer.astro. Solo cambian los enlaces.
+// El año se calcula en el build, así que no hace falta script.
+const year = new Date().getFullYear();
+const links = [
+	{ href: 'https://rohdev.es', label: 'rohdev.es' },
+	{ href: '/privacidad', label: 'Privacidad' },
+	{ href: 'https://www.linkedin.com/in/rohdev/', label: 'LinkedIn' },
+	{ href: 'https://github.com/RubenOnsurbe', label: 'GitHub' },
+];
+---
+
+<footer
+	class="rounded-2xl shadow-lg m-4 bg-gradient-to-r from-white/5 to-white/5 backdrop-blur-xl border border-white/10 w-full xl:w-[1120px] mx-auto mb-10 mt-20 hover:border-white/20 transition-colors duration-300"
+>
+	<div class="w-full mx-auto max-w-screen-xl p-6 md:flex md:items-center md:justify-between">
+		<span class="text-sm text-white/60 sm:text-center font-medium">
+			© {year} Ruben™. Todos los derechos reservados.
+		</span>
+		<ul class="flex flex-wrap items-center mt-5 md:mt-0 text-sm font-medium text-white/70 gap-4 md:gap-2">
+			{
+				links.map((link, i) => {
+					const external = link.href.startsWith('http');
+					return (
+						<>
+							{i > 0 && (
+								<li>
+									<span class="text-white/20">•</span>
+								</li>
+							)}
+							<li>
+								<a
+									href={link.href}
+									target={external ? '_blank' : undefined}
+									rel={external ? 'noopener noreferrer' : undefined}
+									class="hover:text-primary transition-colors duration-300 hover:scale-105 inline-block"
+								>
+									{link.label}
+								</a>
+							</li>
+						</>
+					);
+				})
+			}
+		</ul>
+	</div>
+</footer>

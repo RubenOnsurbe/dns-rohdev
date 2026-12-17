@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dns.rohdev.es/sitemap.xml

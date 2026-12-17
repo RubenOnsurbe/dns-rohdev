@@ -1,0 +1,12 @@
+---
+// Etiqueta de estado estática (PASS, FAIL, SOFTFAIL…). La versión dinámica está en scripts/render.ts.
+// El estado siempre va en texto: el color solo acompaña.
+interface Props {
+	label: string;
+	tone: 'pass' | 'fail' | 'warn' | 'muted' | 'info';
+}
+const { label, tone } = Astro.props;
+const toneClass = { pass: 'status-pass', fail: 'status-fail', warn: 'status-warn', muted: 'status-muted', info: 'status-info' }[tone];
+---
+
+<span class={`status-tag ${toneClass}`}>{label.toUpperCase()}</span>

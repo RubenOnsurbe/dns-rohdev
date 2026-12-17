@@ -1,0 +1,49 @@
+---
+// Preguntas frecuentes, con el mismo marcado que el FAQ de ip, wifi y pass.
+const faq = [
+	{
+		question: '¿Envías mis cabeceras a algún sitio?',
+		answer:
+			'No. El análisis se hace en tu navegador y nada sale de tu equipo: no hay servidor que reciba lo que pegas, ni consultas DNS, WHOIS o de reputación, ni cookies, ni almacenamiento, ni analítica. Puedes comprobarlo: carga la página, desconecta internet y verás que sigue funcionando.',
+	},
+	{
+		question: '¿Por qué no verificáis la firma DKIM?',
+		answer:
+			'Para verificarla habría que consultar en el DNS la clave pública del dominio, y eso supone enviar datos del correo fuera de tu navegador. Además, necesitaríamos el mensaje completo, con el cuerpo. En su lugar, interpretamos el resultado que ya anotó el servidor que recibió el correo en su Authentication-Results, que sí hizo esa comprobación.',
+	},
+	{
+		question: '¿Un PASS significa que el correo es seguro?',
+		answer:
+			'No. Un PASS en SPF, DKIM o DMARC solo dice que el correo viene de verdad del dominio que aparece. Un estafador puede registrar un dominio parecido (micros0ft-soporte.example, por ejemplo) y configurarlo bien: todo saldrá PASS. Por eso miramos también los dominios, el nombre visible, el Reply-To y otros detalles. Y aun así, el veredicto es una ayuda, no una garantía.',
+	},
+	{
+		question: '¿Qué hago si sospecho de un correo?',
+		answer:
+			'No pulses enlaces, no abras adjuntos y no respondas. Avisa a tu equipo de IT o de seguridad, y repórtalo como phishing desde tu programa de correo (en Outlook y Gmail hay un botón para ello). Si dice venir de alguien que conoces, confírmalo por otra vía, por ejemplo por teléfono. Si ya has pulsado un enlace o escrito tu contraseña, cámbiala y avisa cuanto antes.',
+	},
+	{
+		question: '¿Por qué hay varias cabeceras Authentication-Results?',
+		answer:
+			'Cada servidor que comprueba el correo puede añadir la suya, y siempre lo hace arriba. La fiable es la que añadió el servidor de tu organización, que normalmente es la de más arriba. Las de más abajo pudo escribirlas cualquiera, también quien envió el correo para aparentar que todo es correcto. Por eso te indicamos cuál usamos.',
+	},
+	{
+		question: '¿Puedo compartir el informe con un proveedor o en un ticket?',
+		answer:
+			'Sí. La opción «Anonimizar antes de exportar» viene activada: cambia las direcciones de correo por usuario@dominio, conservando el dominio, y puede ocultar también las IPs internas y el asunto. Revisa el informe antes de enviarlo, por si queda algún dato que no quieras compartir.',
+	},
+];
+---
+
+<div class="mt-10 divide-y divide-white/10 border-y border-white/10">
+	{
+		faq.map((item) => (
+			<details class="group py-5">
+				<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white hover:text-cyan-400">
+					{item.question}
+					<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+				</summary>
+				<p class="mt-3 max-w-prose text-white/80">{item.answer}</p>
+			</details>
+		))
+	}
+</div>

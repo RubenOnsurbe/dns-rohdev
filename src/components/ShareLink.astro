@@ -1,0 +1,14 @@
+---
+// «Copiar enlace»: opcional y explícito. El aviso va siempre al lado.
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="form-footer mt-6">
+	<button type="button" id={id} class="action-secondary" disabled>Copiar enlace</button>
+	<p class="max-w-sm text-xs text-white/60">
+		El enlace incluye la red que has escrito. No lo compartas si es de una red interna.
+	</p>
+</div>

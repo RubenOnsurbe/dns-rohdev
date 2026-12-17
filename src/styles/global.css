@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Estilos globales. Tokens de marca según docs/BRAND.md de porfolio-dev.
+ * Este archivo es externo (no en línea) para que la CSP no necesite 'unsafe-inline'.
+ */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: 'Onest Variable', system-ui, sans-serif;
+    background-color: #050810;
+    color: #ffffff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #050810;
+  }
+
+  /* Los elementos con el atributo hidden deben ocultarse aunque tengan clases como flex */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Foco visible para teclado */
+  :focus-visible {
+    outline: 2px solid #0ea5e9;
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * Componentes compartidos. Copiados de wifi-rohdev (WifiForm.astro) y de
+ * qr.rohdev.es (main.css: .action, .action-secondary, .signal, .form-footer),
+ * para que el generador se vea igual que en las otras herramientas.
+ */
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-white focus:border-cyan-400 focus:outline-none;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-accent;
+  }
+  .field:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .field-label {
+    @apply block text-sm font-medium text-white/80;
+  }
+  .segment {
+    @apply rounded-lg border border-white/15 px-3 py-2.5 text-sm font-medium text-white/80 transition hover:border-cyan-400 hover:text-cyan-400;
+  }
+  .segment[aria-pressed="true"],
+  .segment[aria-selected="true"] {
+    @apply border-cyan-400 bg-cyan-500/15 text-cyan-400;
+  }
+  .error-text {
+    @apply mt-1 min-h-[1.25rem] text-sm text-accent;
+  }
+  .action,
+  .action-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors;
+    touch-action: manipulation;
+  }
+  .action {
+    @apply border-cyan-400 bg-cyan-500/15 text-cyan-400 hover:bg-cyan-500/25;
+  }
+  .action:disabled {
+    @apply cursor-not-allowed border-white/15 bg-transparent text-white/40;
+  }
+  .action-secondary {
+    @apply border-white/20 bg-transparent text-white/80 hover:border-cyan-400 hover:text-cyan-400;
+  }
+  .action-secondary:disabled {
+    @apply cursor-not-allowed text-white/40 hover:border-white/20 hover:text-white/40;
+  }
+  .action.success {
+    @apply border-green-400 text-green-400;
+  }
+  .signal {
+    @apply font-mono text-xs uppercase tracking-[0.08em] text-cyan-400/80;
+  }
+  .form-footer {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6;
+  }
+
+  /* Tablas de resultados: desplazamiento horizontal y primera columna fija */
+  .table-wrap {
+    @apply mt-4 overflow-x-auto rounded-xl border border-white/10;
+  }
+  .data-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .data-table caption {
+    @apply px-4 py-3 text-left font-mono text-xs uppercase tracking-[0.08em] text-white/60;
+  }
+  .data-table th,
+  .data-table td {
+    @apply whitespace-nowrap border-t border-white/10 px-4 py-2.5;
+  }
+  .data-table thead th {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.08em] text-white/60;
+  }
+  .data-table td {
+    @apply font-mono text-white;
+  }
+  .data-table tbody th {
+    @apply font-medium text-white;
+  }
+  .data-table thead th:first-child,
+  .data-table tbody th:first-child {
+    @apply sticky left-0 z-[1] bg-[#050810];
+  }
+  .textarea {
+    @apply min-h-[9rem] resize-y font-mono text-sm leading-relaxed;
+  }
+
+  /* ---------- Propios del analizador de cabeceras ---------- */
+
+  /* Etiquetas de estado: PASS / FAIL / SOFTFAIL… Siempre con texto, nunca solo color. */
+  .status-tag {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.08em];
+  }
+  .status-tag::before {
+    content: '●';
+    font-size: 0.6rem;
+  }
+  .status-pass {
+    @apply border-green-400/40 bg-green-400/10 text-green-400;
+  }
+  .status-fail {
+    @apply border-red-400/40 bg-red-400/10 text-red-400;
+  }
+  .status-warn {
+    @apply border-amber-400/40 bg-amber-400/10 text-amber-400;
+  }
+  .status-muted {
+    @apply border-white/20 bg-white/5 text-white/60;
+  }
+  .status-info {
+    @apply border-cyan-400/40 bg-cyan-500/10 text-cyan-300;
+  }
+
+  /* Chip técnico (protocolo, TLS, tipo de IP) */
+  .chip {
+    @apply inline-flex items-center whitespace-nowrap rounded border border-white/15 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.06em] text-white/80;
+  }
+
+  /* Avisos (cuerpo descartado, límites…): ámbar funcional, como en pass */
+  .notice {
+    @apply rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-white/80;
+  }
+
+  /* Traza del recorrido estilo HUD: un nodo por salto y una línea de 1 px en cian */
+  .trace {
+    @apply relative mt-6;
+  }
+  .trace-hop {
+    @apply relative pb-8 pl-9 last:pb-0;
+  }
+  .trace-hop::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 1.1rem;
+    bottom: 0;
+    width: 1px;
+    background: rgba(14, 165, 233, 0.6);
+  }
+  .trace-hop:last-child::before {
+    display: none;
+  }
+  .trace-node {
+    @apply absolute left-0 top-1 h-[15px] w-[15px] rounded-full border border-cyan-400 bg-[#050810];
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.45);
+  }
+  .trace-node::after {
+    content: '';
+    @apply absolute left-1/2 top-1/2 h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400;
+  }
+  .trace-hop.has-warning .trace-node {
+    @apply border-amber-400;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+  }
+  .trace-hop.has-warning .trace-node::after {
+    @apply bg-amber-400;
+  }
+  .delay-tag {
+    @apply inline-flex items-center whitespace-nowrap rounded border border-cyan-400/40 bg-cyan-500/10 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.06em] text-cyan-300;
+  }
+  .delay-tag.is-warn {
+    @apply border-amber-400/50 bg-amber-400/10 text-amber-400;
+  }
+  .kv {
+    @apply mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_minmax(0,1fr)];
+  }
+  .kv dt {
+    @apply pt-1 font-mono text-xs uppercase tracking-[0.08em] text-white/60 sm:pt-0.5;
+  }
+  .kv dd {
+    @apply min-w-0 break-words font-mono text-white;
+  }
+  .raw-block {
+    @apply mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-4 font-mono text-xs text-white/80;
+  }
+  .drop-overlay {
+    @apply pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-cyan-400 bg-[#050810]/90 font-mono text-sm uppercase tracking-[0.08em] text-cyan-400;
+  }
+}
+
+
+/*
+ * Impresión: hoja limpia, sin cabecera, pie, cursor ni fondo.
+ * Si hay un análisis, se imprime solo el informe (con la anonimización elegida).
+ */
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  header,
+  footer {
+    display: none !important;
+  }
+  html.has-report main > :not(#print-report) {
+    display: none !important;
+  }
+  html:not(.has-report) .print-only {
+    display: none !important;
+  }
+  #print-report {
+    display: block !important;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #000;
+  }
+}

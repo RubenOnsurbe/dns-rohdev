@@ -1,0 +1,270 @@
+---
+// Cursor de mira sci-fi, copiado de porfolio-dev (src/layouts/Layout.astro).
+// Cambios respecto al original:
+// - El cursor del sistema solo se oculta si el JS arranca (clase html.has-crosshair).
+// - Se desactiva con (pointer: coarse) y con (prefers-reduced-motion: reduce).
+// - En input y textarea el cursor sigue siendo de texto.
+// - Sin estilos en línea: todo va en CSS, para que la CSP no necesite 'unsafe-inline'.
+---
+
+<div id="crosshair" class="crosshair" aria-hidden="true">
+	<svg class="ch-svg" viewBox="-28 -28 56 56" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
+		<!-- Anillo exterior -->
+		<circle class="ch-outer-ring" cx="0" cy="0" r="20" fill="none" stroke="rgba(14,165,233,0.3)" stroke-width="0.7" stroke-dasharray="6 3"></circle>
+		<!-- Anillo interior -->
+		<circle class="ch-inner-ring" cx="0" cy="0" r="12" fill="none" stroke="rgba(14,165,233,0.18)" stroke-width="0.5" stroke-dasharray="2 5"></circle>
+		<!-- Esquinas -->
+		<path class="ch-brackets" d="M-20,-14 L-20,-20 L-14,-20" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<path class="ch-brackets" d="M14,-20 L20,-20 L20,-14" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<path class="ch-brackets" d="M20,14 L20,20 L14,20" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<path class="ch-brackets" d="M-14,20 L-20,20 L-20,14" fill="none" stroke="rgba(14,165,233,0.8)" stroke-width="1" stroke-linecap="round"></path>
+		<!-- Retícula con hueco central -->
+		<line x1="-20" y1="0" x2="-5" y2="0" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<line x1="5" y1="0" x2="20" y2="0" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<line x1="0" y1="-20" x2="0" y2="-5" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<line x1="0" y1="5" x2="0" y2="20" stroke="rgba(14,165,233,0.5)" stroke-width="0.7"></line>
+		<!-- Punto central -->
+		<circle class="ch-dot-pulse" cx="0" cy="0" r="3" fill="none" stroke="rgba(14,165,233,0.25)" stroke-width="0.7"></circle>
+		<circle cx="0" cy="0" r="1.2" fill="#0ea5e9"></circle>
+		<!-- Línea de escaneo -->
+		<line class="ch-scan" x1="-20" y1="-20" x2="20" y2="-20" stroke="rgba(14,165,233,0.4)" stroke-width="0.5"></line>
+	</svg>
+	<div class="ch-coords">
+		<span id="ch-x">X:0000</span>
+		<span id="ch-y">Y:0000</span>
+	</div>
+	<div class="ch-label" id="ch-label">SCAN</div>
+</div>
+
+<!-- Resplandor que sigue al ratón -->
+<div id="cursor-glow" class="cursor-glow" aria-hidden="true"></div>
+
+<!-- Línea de escaneo decorativa -->
+<div class="scan-line" aria-hidden="true"></div>
+
+<style is:global>
+	/* Cursor del sistema: solo se oculta si el JS añade html.has-crosshair */
+	html.has-crosshair,
+	html.has-crosshair * {
+		cursor: none !important;
+	}
+	html.has-crosshair input,
+	html.has-crosshair textarea {
+		cursor: text !important;
+	}
+
+	.crosshair {
+		position: fixed;
+		top: 0;
+		left: 0;
+		pointer-events: none;
+		z-index: 99999;
+		transform: translate(-50%, -50%);
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+	.crosshair.visible {
+		opacity: 1;
+	}
+	.ch-svg {
+		display: block;
+	}
+	.ch-outer-ring,
+	.ch-inner-ring,
+	.ch-dot-pulse,
+	.ch-scan {
+		transform-origin: center;
+	}
+	.crosshair.hovering .ch-brackets {
+		stroke: #a78bfa;
+	}
+	.crosshair.hovering .ch-outer-ring {
+		stroke: rgba(167, 139, 250, 0.6);
+	}
+	.crosshair.hovering .ch-inner-ring {
+		stroke: rgba(167, 139, 250, 0.4);
+	}
+	.crosshair.clicking .ch-svg {
+		filter: brightness(2);
+	}
+	.crosshair.clicking .ch-outer-ring {
+		animation-duration: 0.4s;
+	}
+	.ch-coords {
+		position: absolute;
+		top: 36px;
+		left: 36px;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		font-family: "JetBrains Mono", ui-monospace, monospace;
+		font-size: 7px;
+		color: rgba(14, 165, 233, 0.55);
+		white-space: nowrap;
+		letter-spacing: 0.05em;
+		line-height: 1.4;
+	}
+	.crosshair.hovering .ch-coords {
+		color: rgba(167, 139, 250, 0.8);
+	}
+	.ch-label {
+		position: absolute;
+		bottom: 36px;
+		right: 36px;
+		font-family: "JetBrains Mono", ui-monospace, monospace;
+		font-size: 6px;
+		color: rgba(14, 165, 233, 0.4);
+		letter-spacing: 0.15em;
+	}
+
+	.cursor-glow {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 480px;
+		height: 480px;
+		border-radius: 9999px;
+		pointer-events: none;
+		z-index: 0;
+		opacity: 0;
+		background: radial-gradient(circle, rgba(14, 165, 233, 0.07) 0%, transparent 70%);
+		transform: translate(-50%, -50%);
+		transition: opacity 0.3s;
+	}
+	.cursor-glow.visible {
+		opacity: 1;
+	}
+
+	.scan-line {
+		position: fixed;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 2px;
+		background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.12), transparent);
+		animation: scan 10s linear infinite;
+		pointer-events: none;
+		z-index: 1;
+	}
+	@keyframes scan {
+		0% {
+			transform: translateY(-2px);
+		}
+		100% {
+			transform: translateY(100vh);
+		}
+	}
+
+	/* Sin cursor personalizado, resplandor ni línea de escaneo en móvil o con movimiento reducido */
+	@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+		.crosshair,
+		.cursor-glow,
+		.scan-line {
+			display: none;
+		}
+		.scan-line {
+			animation: none;
+		}
+	}
+
+	/* Al imprimir, nada de cursor ni decoración */
+	@media print {
+		.crosshair,
+		.cursor-glow,
+		.scan-line {
+			display: none !important;
+		}
+		html.has-crosshair,
+		html.has-crosshair * {
+			cursor: auto !important;
+		}
+	}
+</style>
+
+<script>
+	// Cursor de mira: sigue al ratón con suavizado (lerp 0,14) dentro de requestAnimationFrame.
+	const ch = document.getElementById('crosshair');
+	const elX = document.getElementById('ch-x');
+	const elY = document.getElementById('ch-y');
+	const elLabel = document.getElementById('ch-label');
+	const glow = document.getElementById('cursor-glow');
+
+	const finePointer = !window.matchMedia('(pointer: coarse)').matches;
+	const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (ch && finePointer && motionOk) {
+		let cx = -999;
+		let cy = -999;
+		let tx = -999;
+		let ty = -999;
+		// Infinity (no NaN): con NaN la comparación de abajo nunca es verdadera y la mira no se mueve.
+		let lastX = Infinity;
+		let lastY = Infinity;
+
+		// Etiqueta que rota cada 2 s, salvo sobre elementos interactivos (muestra SELECT).
+		const labels = ['SCAN', 'LOCK', 'TRACK', 'READ', 'PING'];
+		let labelIdx = 0;
+		window.setInterval(() => {
+			if (elLabel && !ch.classList.contains('hovering')) {
+				elLabel.textContent = labels[labelIdx % labels.length];
+				labelIdx += 1;
+			}
+		}, 2000);
+
+		document.addEventListener(
+			'mousemove',
+			(e: MouseEvent) => {
+				tx = e.clientX;
+				ty = e.clientY;
+				ch.classList.add('visible');
+				if (elX) elX.textContent = 'X:' + String(e.clientX).padStart(4, '0');
+				if (elY) elY.textContent = 'Y:' + String(e.clientY).padStart(4, '0');
+				if (glow) {
+					glow.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+					glow.classList.add('visible');
+				}
+			},
+			{ passive: true },
+		);
+
+		// El ratón sale de la ventana: se oculta la mira.
+		document.addEventListener('mouseout', (e: MouseEvent) => {
+			if (!e.relatedTarget) {
+				ch.classList.remove('visible');
+				glow?.classList.remove('visible');
+			}
+		});
+
+		const hoverSel = 'a, button, [role="button"], input, textarea, select, label, .magnetic';
+		document.addEventListener('mouseover', (e: MouseEvent) => {
+			const target = e.target instanceof Element ? e.target.closest(hoverSel) : null;
+			if (target) {
+				ch.classList.add('hovering');
+				if (elLabel) elLabel.textContent = 'SELECT';
+			}
+		});
+		document.addEventListener('mouseout', (e: MouseEvent) => {
+			const target = e.target instanceof Element ? e.target.closest(hoverSel) : null;
+			if (target) ch.classList.remove('hovering');
+		});
+
+		document.addEventListener('mousedown', () => ch.classList.add('clicking'));
+		document.addEventListener('mouseup', () => ch.classList.remove('clicking'));
+
+		const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+		const frame = () => {
+			cx = lerp(cx, tx, 0.14);
+			cy = lerp(cy, ty, 0.14);
+			if (Math.abs(cx - lastX) > 0.05 || Math.abs(cy - lastY) > 0.05) {
+				ch.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+				lastX = cx;
+				lastY = cy;
+			}
+			requestAnimationFrame(frame);
+		};
+		requestAnimationFrame(frame);
+
+		// Último paso: solo si todo lo anterior ha arrancado, se oculta el cursor del sistema.
+		document.documentElement.classList.add('has-crosshair');
+	}
+</script>

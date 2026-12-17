@@ -1,0 +1,45 @@
+---
+// Exportar: informe en Markdown (copiar o descargar) e impresión limpia.
+// La anonimización está activada por defecto. El archivo se genera en el navegador.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+const check = 'h-4 w-4 shrink-0 accent-cyan-500';
+---
+
+<section id="exportar" aria-labelledby="export-title" class={`${card} mt-8 scroll-mt-24`}>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h3 id="export-title" class="text-lg font-bold">Exportar el informe</h3>
+		<p class="signal">$ mail --report</p>
+	</div>
+	<fieldset class="mt-4">
+		<legend class="sr-only">Opciones de anonimización</legend>
+		<div class="flex flex-col gap-3">
+			<label class="flex items-center gap-3 text-white/80">
+				<input type="checkbox" id="export-anon" class={check} checked />
+				<span>Anonimizar antes de exportar <span class="text-sm text-white/60">(las direcciones pasan a <span class="font-mono">usuario@dominio</span>)</span></span>
+			</label>
+			<label class="ml-7 flex items-center gap-3 text-white/80">
+				<input type="checkbox" id="export-ips" class={check} checked />
+				<span>Ocultar también las IPs privadas</span>
+			</label>
+			<label class="ml-7 flex items-center gap-3 text-white/80">
+				<input type="checkbox" id="export-subject" class={check} />
+				<span>Ocultar también el asunto</span>
+			</label>
+		</div>
+	</fieldset>
+	<div class="form-footer mt-6">
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id="export-copy" class="action">Copiar en Markdown</button>
+			<button type="button" id="export-download" class="action-secondary">Descargar .md</button>
+			<button type="button" id="export-print" class="action-secondary">Imprimir o guardar como PDF</button>
+		</div>
+		<p class="text-sm text-white/60">El informe se genera en tu navegador.</p>
+	</div>
+	<details class="group mt-4">
+		<summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/80 hover:text-cyan-400">
+			<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+			Ver el informe
+		</summary>
+		<pre id="export-preview" class="raw-block max-h-[28rem]"></pre>
+	</details>
+</section>

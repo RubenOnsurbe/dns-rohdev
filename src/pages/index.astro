@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const sectionClass = 'mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24';
+const eyebrowClass = 'font-mono text-sm uppercase tracking-[0.08em] text-cyan-500';
+---
+
+<Layout
+	title="Consulta DNS y diagnóstico de correo · SPF, DKIM, DMARC"
+	description="Consulta los registros DNS de un dominio y revisa su correo: SPF, DKIM, DMARC, MX y la configuración de Microsoft 365 o Google Workspace. Con DNS sobre HTTPS desde tu navegador."
+>
+	<section id="consultar" class={sectionClass}>
+		<p class={eyebrowClass}>$ dig example.com ANY</p>
+		<h1 class="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-5xl">Consulta DNS y diagnóstico de correo</h1>
+		<p class="mt-4 max-w-prose text-white/80">En construcción.</p>
+	</section>
+</Layout>

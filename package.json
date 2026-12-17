@@ -1,0 +1,26 @@
+{
+  "name": "dns-rohdev",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Consulta DNS y diagnóstico de correo (SPF, DKIM, DMARC, MX) y de Microsoft 365 o Google Workspace, con DNS sobre HTTPS desde el navegador.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/tailwind": "5.1.0",
+    "@fontsource-variable/onest": "^5.0.4",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "4.16.13",
+    "tailwindcss": "3.4.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.5.10",
+    "typescript": "5.4.5",
+    "vitest": "^2.1.9"
+  }
+}

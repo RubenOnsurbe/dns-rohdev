@@ -1,0 +1,108 @@
+---
+// Copia adaptada de porfolio-dev/src/components/Header.astro.
+// Solo cambian los enlaces, sin selector de idioma, y se añaden aria-expanded y aria-controls.
+// Copiada de mailheader-rohdev; solo enlaces de sección (como en el resto de herramientas).
+const sectionLinks = [
+	{ href: '#consultar', section: 'consultar', label: 'Consultar' },
+	{ href: '#correo', section: 'correo', label: 'Correo' },
+	{ href: '#proveedores', section: 'proveedores', label: 'Microsoft 365' },
+	{ href: '#comparar', section: 'comparar', label: 'Comparar' },
+	{ href: '#faq', section: 'faq', label: 'FAQ' },
+];
+// Fuera de la portada, los enlaces de sección llevan a /#sección.
+const base = Astro.url.pathname === '/' ? '' : '/';
+const navClass =
+	'nav-link px-3 py-2 text-sm font-medium text-white/80 hover:text-cyan-400 transition relative';
+---
+
+<header class="sticky top-0 z-40 backdrop-blur-md bg-black/40 border-b border-white/10">
+	<div class="flex flex-wrap justify-between items-center py-4 w-full xl:w-[1120px] mx-auto px-4 md:px-6">
+		<a href="https://rohdev.es" class="group flex-shrink-0">
+			<img
+				class="rounded-lg h-14 w-14 border-2 border-cyan-500/50 hover:border-cyan-400 hover:scale-110 transition-all duration-300 cursor-pointer shadow-lg shadow-cyan-500/20 object-cover"
+				src="/favicon.svg"
+				width="56"
+				height="56"
+				alt="Logo de rohdev.es"
+			/>
+		</a>
+		<div class="md:hidden">
+			<button
+				id="menu-button"
+				type="button"
+				aria-label="Abrir menú"
+				aria-expanded="false"
+				aria-controls="menu"
+				class="text-white hover:text-cyan-400 focus:outline-none p-3"
+			>
+				<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+				</svg>
+			</button>
+		</div>
+		<nav id="menu" class="hidden md:flex w-full md:w-auto flex-col md:flex-row gap-1 md:gap-1">
+			{
+				sectionLinks.map((link) => (
+					<a href={base + link.href} data-section={link.section} class={navClass}>{link.label}</a>
+				))
+			}
+		</nav>
+	</div>
+</header>
+
+<style>
+	.nav-link::after {
+		content: "";
+		position: absolute;
+		bottom: 4px;
+		left: 50%;
+		transform: translateX(-50%) scaleX(0);
+		width: 60%;
+		height: 2px;
+		background: linear-gradient(90deg, #22d3ee, #818cf8);
+		border-radius: 9999px;
+		transition: transform 0.25s ease, opacity 0.25s ease;
+		opacity: 0;
+		box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+	}
+	.nav-link.nav-active {
+		color: #22d3ee;
+	}
+	.nav-link.nav-active::after {
+		transform: translateX(-50%) scaleX(1);
+		opacity: 1;
+	}
+</style>
+
+<script>
+	// Menú móvil: alterna la visibilidad y actualiza aria-expanded.
+	const menuButton = document.getElementById('menu-button');
+	const menu = document.getElementById('menu');
+	if (menuButton && menu) {
+		menuButton.addEventListener('click', () => {
+			const open = menu.classList.toggle('hidden') === false;
+			menuButton.setAttribute('aria-expanded', String(open));
+		});
+	}
+
+	// Enlace activo según la sección visible (IntersectionObserver).
+	const navLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-link[data-section]');
+	const setActive = (id: string) => {
+		navLinks.forEach((link) => {
+			link.classList.toggle('nav-active', link.dataset.section === id);
+		});
+	};
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) setActive(entry.target.id);
+			}
+		},
+		{ rootMargin: '-30% 0px -60% 0px', threshold: 0 },
+	);
+	navLinks.forEach((link) => {
+		const id = link.dataset.section;
+		const target = id ? document.getElementById(id) : null;
+		if (target) observer.observe(target);
+	});
+</script>

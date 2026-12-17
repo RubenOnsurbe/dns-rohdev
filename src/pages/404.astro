@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Página no encontrada · Consulta DNS" description="La página que buscas no existe. Vuelve a la consulta DNS y diagnóstico de correo.">
+	<section class="mx-auto flex min-h-[60vh] w-full max-w-[720px] flex-col justify-center px-4 py-16 md:px-6">
+		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ dig 404 · NXDOMAIN</p>
+		<h1 class="mt-4 text-3xl font-bold md:text-4xl">Página no encontrada</h1>
+		<p class="mt-4 text-white/80">La dirección no existe o se ha movido.</p>
+		<p class="mt-8">
+			<a href="/" class="font-medium text-cyan-400 hover:underline">Ir a la consulta DNS</a>
+		</p>
+	</section>
+</Layout>
