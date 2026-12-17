@@ -190,3 +190,35 @@ export async function lookupRecords(query: QueryFn, name: string, types: readonl
 		nxdomain: typed.length > 0 && typed.every((t) => t.status === 'nxdomain' || t.status === 'error') && typed.some((t) => t.status === 'nxdomain'),
 	};
 }
+
+// ---------- TXT para las comprobaciones de correo ----------
+
+export interface TxtLookup {
+	name: string;
+	status: TypeStatus;
+	/** TXT ya unidos (sin comillas ni cadenas partidas). */
+	texts: string[];
+	/** Destino del CNAME, si el nombre es un alias (DKIM de Microsoft 365). */
+	cname: string | null;
+	message: string;
+	ttl: number | null;
+}
+
+/** Consulta los TXT de un nombre y los devuelve unidos. */
+export async function lookupTxt(query: QueryFn, name: string): Promise<TxtLookup> {
+	const q = await query(name, 'TXT');
+	const r = toResult('TXT', q);
+	let cname: string | null = null;
+	if (q.ok) cname = cnameChain(name, [q.response]).at(-1)?.to ?? null;
+	return {
+		name,
+		status: r.status,
+		texts: r.rows.map((row) => row.value),
+		cname,
+		message: r.message,
+		ttl: r.rows[0]?.ttl ?? null,
+	};
+}
+
+/** ¿El fallo es de red o del resolutor (y no una respuesta DNS)? */
+export const isLookupError = (status: TypeStatus) => status === 'error' || status === 'servfail' || status === 'dns-error';

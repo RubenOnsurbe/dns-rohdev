@@ -1,0 +1,80 @@
+---
+// Pestaña Correo: resumen con puntuación, MX, SPF, DMARC, DKIM y otros (MTA-STS, TLS-RPT, BIMI).
+// El contenido lo pinta scripts/render-mail.ts con textContent.
+import SpfBreakdown from './SpfBreakdown.astro';
+import { COMMON_SELECTORS, DEFAULT_SELECTORS } from '../lib/dkim';
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+const head = 'flex flex-wrap items-center justify-between gap-3';
+---
+
+<p id="mail-not-domain" class="rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60" hidden>
+	El diagnóstico de correo es para dominios. Has consultado una IP: mira su PTR en la pestaña Registros.
+</p>
+
+<div id="mail-content" class="space-y-6">
+	<section aria-labelledby="mail-score-title" class={card}>
+		<div class={head}>
+			<h3 id="mail-score-title" class="signal">Diagnóstico · <span id="mail-domain" class="normal-case"></span></h3>
+			<p id="mail-score-tag"></p>
+		</div>
+		<p id="mail-headline" class="mt-4 text-2xl font-bold">—</p>
+		<p id="mail-counts" class="signal mt-2"></p>
+		<h4 class="mt-6 font-mono text-xs uppercase tracking-[0.08em] text-white/60">Lo que hemos encontrado, por gravedad</h4>
+		<ul id="mail-findings" class="mt-3 space-y-2"></ul>
+	</section>
+
+	<section aria-labelledby="mx-title" class={card}>
+		<div class={head}>
+			<h3 id="mx-title" class="font-mono text-lg font-medium tracking-[0.06em]">MX</h3>
+			<p id="mx-tag"></p>
+		</div>
+		<p class="mt-2 text-sm text-white/60">Los servidores que reciben el correo del dominio. Tienen que ser nombres (no IPs ni alias) que resuelvan.</p>
+		<div id="mx-body"></div>
+	</section>
+
+	<SpfBreakdown />
+
+	<section aria-labelledby="dmarc-title" class={card}>
+		<div class={head}>
+			<h3 id="dmarc-title" class="font-mono text-lg font-medium tracking-[0.06em]">DMARC</h3>
+			<p id="dmarc-tag"></p>
+		</div>
+		<p class="mt-2 text-sm text-white/60">Les dice a los servidores qué hacer con los correos que dicen venir de tu dominio y no pasan SPF ni DKIM.</p>
+		<div id="dmarc-body"></div>
+	</section>
+
+	<section aria-labelledby="dkim-title" class={card}>
+		<div class={head}>
+			<h3 id="dkim-title" class="font-mono text-lg font-medium tracking-[0.06em]">DKIM</h3>
+			<p id="dkim-tag"></p>
+		</div>
+		<p class="mt-2 text-sm text-white/60">
+			La firma de tus correos. Los selectores no se pueden listar desde fuera: elige o escribe los que usa tu proveedor.
+		</p>
+		<div class="mt-4 flex flex-wrap gap-2" id="dkim-selectors" role="group" aria-label="Selectores habituales">
+			{
+				COMMON_SELECTORS.map((s) => (
+					<button type="button" class="segment px-2.5 py-1.5 font-mono text-xs" data-selector={s.selector} aria-pressed={DEFAULT_SELECTORS.includes(s.selector) ? 'true' : 'false'} title={s.hint}>
+						{s.selector}
+						<span class="sr-only"> ({s.hint})</span>
+					</button>
+				))
+			}
+		</div>
+		<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+			<div class="flex-1">
+				<label for="dkim-custom" class="field-label">Otros selectores</label>
+				<input id="dkim-custom" type="text" class="field mt-2 font-mono" placeholder="s2048, mandrill" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="dkim-help" />
+			</div>
+			<button type="button" id="dkim-run" class="action shrink-0 py-3" disabled>Probar selectores</button>
+		</div>
+		<p id="dkim-help" class="mt-2 text-xs text-white/60">Separa varios con comas. Microsoft 365 usa selector1 y selector2; Google Workspace, google.</p>
+		<div id="dkim-body"></div>
+	</section>
+
+	<section aria-labelledby="extras-title" class={card}>
+		<h3 id="extras-title" class="text-lg font-bold">Otros registros de correo</h3>
+		<p class="mt-2 text-sm text-white/60">No son obligatorios, pero mejoran la seguridad o la imagen de tu correo.</p>
+		<div id="extras-body"></div>
+	</section>
+</div>

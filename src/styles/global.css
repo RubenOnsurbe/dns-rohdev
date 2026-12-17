@@ -217,6 +217,25 @@
     @apply text-cyan-400;
   }
 
+  /* Barra de consultas SPF: degradado de marca; ámbar o rojo funcional al acercarse o pasarse */
+  .spf-bar {
+    @apply h-full w-0 rounded-full transition-[width] duration-500;
+    background: linear-gradient(90deg, #0ea5e9 0%, #8b5cf6 50%, #ec4899 100%);
+  }
+  .spf-bar.is-near {
+    @apply bg-amber-400;
+    background-image: none;
+  }
+  .spf-bar.is-over {
+    @apply bg-red-400;
+    background-image: none;
+  }
+
+  /* Árbol de include del SPF */
+  .spf-tree {
+    @apply mt-2 space-y-2 border-l border-cyan-400/40 pl-4;
+  }
+
   .kv {
     @apply mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_minmax(0,1fr)];
   }

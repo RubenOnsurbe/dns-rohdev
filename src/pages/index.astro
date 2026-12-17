@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import DomainSearch from '../components/DomainSearch.astro';
 import QueryLog from '../components/QueryLog.astro';
 import RecordTables from '../components/RecordTables.astro';
+import MailDiagnostics from '../components/MailDiagnostics.astro';
 
 const tabs = [
 	{ id: 'registros', label: 'Registros', title: 'Registros DNS', empty: 'Consulta un dominio para ver sus registros.' },
@@ -77,6 +78,7 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 					<p data-empty class={emptyClass}>{tab.empty}</p>
 					<div data-results hidden>
 						{tab.id === 'registros' && <RecordTables />}
+						{tab.id === 'correo' && <MailDiagnostics />}
 					</div>
 				</div>
 			))
@@ -90,6 +92,7 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 	import { initCopyButtons } from '../scripts/dom';
 	import '../scripts/tabs';
 	import '../scripts/app';
+	import '../scripts/mail';
 
 	initCopyButtons();
 </script>

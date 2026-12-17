@@ -1,0 +1,22 @@
+---
+// SPF: registro, recuento de consultas (límite 10), desglose de mecanismos e include anidados.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<section aria-labelledby="spf-title" class={card}>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h3 id="spf-title" class="font-mono text-lg font-medium tracking-[0.06em]">SPF</h3>
+		<p id="spf-tag"></p>
+	</div>
+	<p class="mt-2 text-sm text-white/60">La lista de servidores que pueden enviar correo en nombre del dominio.</p>
+	<div id="spf-lookups" class="mt-4" hidden>
+		<div class="flex flex-wrap items-baseline justify-between gap-2">
+			<p class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">Consultas DNS (límite RFC 7208)</p>
+			<p id="spf-lookups-count" class="font-mono text-sm text-white">—</p>
+		</div>
+		<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+			<div id="spf-lookups-bar" class="spf-bar"></div>
+		</div>
+	</div>
+	<div id="spf-body"></div>
+</section>
