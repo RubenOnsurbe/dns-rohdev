@@ -1,35 +1,36 @@
 ---
-// Preguntas frecuentes, con el mismo marcado que el FAQ de ip, wifi y pass.
+// Preguntas frecuentes, con el mismo marcado que el FAQ de mailheader, ip, wifi y pass.
+import { RESOLVERS } from '../data/resolvers';
+const resolverNames = RESOLVERS.map((r) => r.name).join(' o ');
 const faq = [
 	{
-		question: '¿Envías mis cabeceras a algún sitio?',
-		answer:
-			'No. El análisis se hace en tu navegador y nada sale de tu equipo: no hay servidor que reciba lo que pegas, ni consultas DNS, WHOIS o de reputación, ni cookies, ni almacenamiento, ni analítica. Puedes comprobarlo: carga la página, desconecta internet y verás que sigue funcionando.',
+		question: '¿Qué datos envías y a quién?',
+		answer: `Solo el nombre que consultas (por ejemplo, example.com o _dmarc.example.com) y el tipo de registro (A, MX, TXT…). Tu navegador los envía directamente al resolutor que elijas, ${resolverNames}, cifrados con HTTPS. No pasan por ningún servidor de rohdev.es, así que nosotros no vemos ni guardamos tus consultas. El resolutor sí las recibe, como cuando navegas: cada uno explica en su política de privacidad qué guarda y cuánto tiempo.`,
 	},
 	{
-		question: '¿Por qué no verificáis la firma DKIM?',
-		answer:
-			'Para verificarla habría que consultar en el DNS la clave pública del dominio, y eso supone enviar datos del correo fuera de tu navegador. Además, necesitaríamos el mensaje completo, con el cuerpo. En su lugar, interpretamos el resultado que ya anotó el servidor que recibió el correo en su Authentication-Results, que sí hizo esa comprobación.',
+		question: '¿Por qué no veo los cambios que acabo de hacer?',
+		answer: 'Por la caché. Cada registro tiene un TTL: los segundos que los resolutores pueden guardar la respuesta antes de volver a preguntar. Hasta que caduque, pueden seguir dando el valor antiguo. Mira el TTL en la pestaña Registros y usa Comparar para ver qué responde cada resolutor. Si vas a hacer un cambio importante, baja el TTL a 300 s un día antes.',
 	},
 	{
-		question: '¿Un PASS significa que el correo es seguro?',
-		answer:
-			'No. Un PASS en SPF, DKIM o DMARC solo dice que el correo viene de verdad del dominio que aparece. Un estafador puede registrar un dominio parecido (micros0ft-soporte.example, por ejemplo) y configurarlo bien: todo saldrá PASS. Por eso miramos también los dominios, el nombre visible, el Reply-To y otros detalles. Y aun así, el veredicto es una ayuda, no una garantía.',
+		question: '¿Por qué mi SPF da error de demasiadas consultas?',
+		answer: 'El RFC 7208 limita a 10 las consultas DNS que puede necesitar un SPF. Cada include, a, mx, ptr, exists y redirect cuenta una, y también las que hay dentro de cada include. Si te pasas, SPF da error (permerror) y tu correo puede ir a spam. Para arreglarlo, quita los include de servicios que ya no uses, cambia a y mx por ip4 o ip6 cuando las IPs sean fijas, o pide a tu proveedor un include más compacto.',
 	},
 	{
-		question: '¿Qué hago si sospecho de un correo?',
-		answer:
-			'No pulses enlaces, no abras adjuntos y no respondas. Avisa a tu equipo de IT o de seguridad, y repórtalo como phishing desde tu programa de correo (en Outlook y Gmail hay un botón para ello). Si dice venir de alguien que conoces, confírmalo por otra vía, por ejemplo por teléfono. Si ya has pulsado un enlace o escrito tu contraseña, cámbiala y avisa cuanto antes.',
+		question: '¿Qué selector DKIM uso?',
+		answer: 'Depende de quién envía tu correo. Microsoft 365 usa selector1 y selector2; Google Workspace, google (salvo que lo cambiaras al generar la clave). Otros servicios usan k1, s1, default o un nombre propio. Si no lo sabes, abre un correo enviado desde tu dominio, mira sus cabeceras y busca DKIM-Signature: el selector es el valor de s=.',
 	},
 	{
-		question: '¿Por qué hay varias cabeceras Authentication-Results?',
-		answer:
-			'Cada servidor que comprueba el correo puede añadir la suya, y siempre lo hace arriba. La fiable es la que añadió el servidor de tu organización, que normalmente es la de más arriba. Las de más abajo pudo escribirlas cualquiera, también quien envió el correo para aparentar que todo es correcto. Por eso te indicamos cuál usamos.',
+		question: '¿Qué política DMARC me conviene?',
+		answer: 'Empieza con p=none y una dirección en rua para recibir informes. Durante unas semanas, revisa qué servicios envían en tu nombre y que todos pasen SPF o DKIM. Después sube a p=quarantine (lo que falla va a spam) y, cuando estés seguro, a p=reject (lo que falla se rechaza). Con p=none tu dominio sigue sin protección frente a la suplantación.',
 	},
 	{
-		question: '¿Puedo compartir el informe con un proveedor o en un ticket?',
-		answer:
-			'Sí. La opción «Anonimizar antes de exportar» viene activada: cambia las direcciones de correo por usuario@dominio, conservando el dominio, y puede ocultar también las IPs internas y el asunto. Revisa el informe antes de enviarlo, por si queda algún dato que no quieras compartir.',
+		question: '¿Por qué no puedo consultar nombres como servidor o nas.local?',
+		answer: 'Porque son nombres de una red interna: no existen en el DNS público y enviarlos a un resolutor público revelaría cómo se llaman los equipos de tu organización. Los nombres de una sola parte, .local, .internal, .home.arpa y similares se bloquean, y las IPs privadas no se consultan. Para .lan, .corp o .home te pedimos confirmación antes de enviarlos.',
+	},
+	{
+		question: 'Quiero analizar un correo concreto, no un dominio',
+		answer: 'Usa el analizador de cabeceras de correo (mailheader.rohdev.es): pega las cabeceras y verás el recorrido del mensaje, los resultados de SPF, DKIM y DMARC que anotó el servidor que lo recibió y los indicios de phishing. Todo ocurre en tu navegador.',
+		link: { href: 'https://mailheader.rohdev.es', label: 'Abrir el analizador de cabeceras' },
 	},
 ];
 ---
@@ -43,6 +44,15 @@ const faq = [
 					<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
 				</summary>
 				<p class="mt-3 max-w-prose text-white/80">{item.answer}</p>
+				{
+					item.link && (
+						<p class="mt-3">
+							<a href={item.link.href} target="_blank" rel="noopener noreferrer" class="font-medium text-cyan-400 hover:underline">
+								{item.link.label}
+							</a>
+						</p>
+					)
+				}
 			</details>
 		))
 	}

@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { RESOLVERS } from '../data/resolvers';
+---
+
+<Layout
+	title="Privacidad · Consulta DNS y diagnóstico de correo"
+	description="Qué se envía al consultar un dominio: solo el nombre y el tipo de registro, y solo al resolutor que eliges. rohdev.es no recibe ni guarda nada y no hay cookies."
+>
+	<article class="mx-auto w-full max-w-[720px] px-4 py-16 md:px-6 md:py-24">
+		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ cat privacidad.txt</p>
+		<h1 class="mt-4 text-3xl font-bold md:text-4xl">Privacidad</h1>
+		<p class="mt-4 text-white/80">
+			Para consultar el DNS hay que preguntar a un resolutor: esta herramienta no puede funcionar sin enviar nada. Por eso enviamos lo mínimo y solo a quien tú eliges. Esto es lo que pasa con tus datos.
+		</p>
+
+		<h2 class="mt-12 text-xl font-bold">Qué se envía</h2>
+		<p class="mt-3 text-white/80">
+			Solo el nombre que se consulta (por ejemplo, <span class="font-mono">example.com</span>, <span class="font-mono">_dmarc.example.com</span> o
+			<span class="font-mono">selector1._domainkey.example.com</span>) y el tipo de registro (<span class="font-mono">A</span>, <span class="font-mono">MX</span>,
+			<span class="font-mono">TXT</span>…). Si escribes una IP, se envía su nombre inverso (<span class="font-mono">…in-addr.arpa</span>). Nada más: ni la página de la que vienes, ni cookies, ni otros datos tuyos.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">A quién</h2>
+		<p class="mt-3 text-white/80">
+			Tu navegador lo envía directamente, cifrado con DNS sobre HTTPS, al resolutor que eliges. Por defecto, Cloudflare. Solo en la pestaña Comparar se envía la misma consulta a todos.
+		</p>
+		<ul class="mt-4 space-y-3 text-white/80">
+			{
+				RESOLVERS.map((r) => (
+					<li class="rounded-xl border border-white/10 p-4">
+						<p class="font-medium text-white">{r.name}</p>
+						<p class="mt-1 text-sm">{r.privacySummary}</p>
+						<p class="mt-2 text-sm">
+							<a href={r.privacyUrl} target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">
+								Política de privacidad de {r.name}
+							</a>
+						</p>
+					</li>
+				))
+			}
+		</ul>
+		<p class="mt-3 text-sm text-white/60">Resumen revisado el 17/12/2026. Lo que vale es lo que diga cada política.</p>
+
+		<h2 class="mt-10 text-xl font-bold">rohdev.es no recibe ni guarda nada</h2>
+		<p class="mt-3 text-white/80">
+			No hay servidor ni proxy propio: las consultas no pasan por rohdev.es. No usamos cookies, localStorage, sessionStorage ni IndexedDB, y no guardamos historial. Al recargar o cerrar la pestaña, todo desaparece. «Borrar todo» lo quita también de la página al momento.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Nombres internos</h2>
+		<p class="mt-3 text-white/80">
+			Los nombres de una red interna revelan cómo se llaman los equipos de una organización. Por eso no enviamos nombres de una sola parte, <span class="font-mono">.local</span>, <span class="font-mono">.internal</span>, <span class="font-mono">.home.arpa</span> y similares, ni consultas inversas de IPs privadas. Para <span class="font-mono">.lan</span>, <span class="font-mono">.corp</span> o <span class="font-mono">.home</span> te pedimos confirmación antes.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Enlaces e informes</h2>
+		<p class="mt-3 text-white/80">
+			El dominio solo aparece en la dirección de la página si pulsas «Copiar enlace», y va detrás de <span class="font-mono">#</span>, una parte que el navegador nunca envía al servidor. Al abrir ese enlace no se consulta nada hasta que pulsas «Consultar». El informe en Markdown se genera en tu navegador y solo sale de él si lo copias o lo descargas.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Sin registro, sin anuncios, sin seguimiento</h2>
+		<p class="mt-3 text-white/80">
+			No hace falta cuenta. No hay anuncios ni analítica, y la página no carga nada de terceros: las fuentes van incluidas. Los registros DNS se muestran como texto, nunca como enlaces, aunque contengan direcciones o HTML.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Lo que sí puede ocurrir</h2>
+		<p class="mt-3 text-white/80">
+			La página se sirve desde el hosting, que, como cualquier servidor web, puede registrar datos técnicos de la visita, como tu dirección IP pública. Eso no incluye nada de lo que consultas.
+		</p>
+
+		<p class="mt-12 text-sm text-white/60">
+			<a href="/" class="text-cyan-400 hover:underline">Volver a la consulta DNS</a>
+		</p>
+	</article>
+</Layout>
