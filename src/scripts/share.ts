@@ -1,5 +1,5 @@
 /**
- * Enlace compartido: la red va en el fragmento (#192.168.1.0/24), que el navegador
+ * Enlace compartido: el dominio va en el fragmento (#example.com), que el navegador
  * nunca envía al servidor. La página solo lo lee al cargar y nunca lo escribe por su cuenta:
  * «Copiar enlace» copia la URL al portapapeles sin tocar la barra de direcciones.
  */
@@ -7,13 +7,14 @@ import { copyWithFeedback } from './dom';
 
 /** Ids de secciones y pestañas: un fragmento con estos nombres no es un cálculo compartido. */
 const SECTION_IDS = new Set([
-	'herramienta',
-	'ipv4',
-	'ipv6',
-	'dividir',
-	'resumir',
-	'comprobar',
-	'referencia',
+	'consultar',
+	'resultados',
+	'herramienta-tabs',
+	'registros',
+	'correo',
+	'proveedores',
+	'comparar',
+	'exportar',
 	'como-funciona',
 	'faq',
 	'contenido',
@@ -25,8 +26,8 @@ export function readSharedValue(): string | null {
 	if (!raw || SECTION_IDS.has(raw)) return null;
 	try {
 		const value = decodeURIComponent(raw).trim();
-		// Límite de longitud: una red nunca ocupa más.
-		return value && value.length <= 64 ? value : null;
+		// Límite de longitud: un dominio nunca ocupa más de 253 caracteres.
+		return value && value.length <= 253 && !/\s/.test(value) ? value : null;
 	} catch {
 		return null;
 	}

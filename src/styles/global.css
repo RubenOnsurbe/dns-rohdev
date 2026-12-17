@@ -123,7 +123,7 @@
     @apply min-h-[9rem] resize-y font-mono text-sm leading-relaxed;
   }
 
-  /* ---------- Propios del analizador de cabeceras ---------- */
+  /* ---------- Propios de la consulta DNS ---------- */
 
   /* Etiquetas de estado: PASS / FAIL / SOFTFAIL… Siempre con texto, nunca solo color. */
   .status-tag {
@@ -154,51 +154,69 @@
     @apply inline-flex items-center whitespace-nowrap rounded border border-white/15 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.06em] text-white/80;
   }
 
-  /* Avisos (cuerpo descartado, límites…): ámbar funcional, como en pass */
+  /* Avisos (nombres internos, límites…): ámbar funcional, como en pass */
   .notice {
     @apply rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-white/80;
   }
 
-  /* Traza del recorrido estilo HUD: un nodo por salto y una línea de 1 px en cian */
-  .trace {
-    @apply relative mt-6;
+  /* Registro de consultas estilo terminal HUD: una línea por consulta */
+  .query-log {
+    @apply overflow-hidden rounded-2xl border border-cyan-400/30 bg-black/40;
+    box-shadow: 0 0 24px rgba(14, 165, 233, 0.08);
   }
-  .trace-hop {
-    @apply relative pb-8 pl-9 last:pb-0;
+  .query-log-list {
+    @apply max-h-72 overflow-y-auto px-4 py-3 font-mono text-xs leading-relaxed;
   }
-  .trace-hop::before {
-    content: '';
-    position: absolute;
-    left: 7px;
-    top: 1.1rem;
-    bottom: 0;
-    width: 1px;
-    background: rgba(14, 165, 233, 0.6);
+  .query-line {
+    @apply flex flex-wrap items-baseline gap-x-2;
   }
-  .trace-hop:last-child::before {
-    display: none;
+  .query-arrow {
+    @apply text-cyan-400;
   }
-  .trace-node {
-    @apply absolute left-0 top-1 h-[15px] w-[15px] rounded-full border border-cyan-400 bg-[#050810];
-    box-shadow: 0 0 10px rgba(14, 165, 233, 0.45);
+  .query-type {
+    @apply inline-block min-w-[3.25rem] text-cyan-300;
   }
-  .trace-node::after {
-    content: '';
-    @apply absolute left-1/2 top-1/2 h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400;
+  .query-name {
+    @apply break-all text-white;
   }
-  .trace-hop.has-warning .trace-node {
-    @apply border-amber-400;
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+  .query-dots {
+    @apply text-white/25;
   }
-  .trace-hop.has-warning .trace-node::after {
-    @apply bg-amber-400;
+  .query-time {
+    @apply text-white/60;
   }
-  .delay-tag {
-    @apply inline-flex items-center whitespace-nowrap rounded border border-cyan-400/40 bg-cyan-500/10 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.06em] text-cyan-300;
+  .query-line.is-pending .query-dots {
+    @apply animate-pulse text-cyan-400;
   }
-  .delay-tag.is-warn {
-    @apply border-amber-400/50 bg-amber-400/10 text-amber-400;
+  .query-rcode-ok {
+    @apply text-green-400;
   }
+  .query-rcode-warn {
+    @apply text-amber-400;
+  }
+  .query-rcode-fail {
+    @apply text-red-400;
+  }
+  .query-rcode-muted {
+    @apply text-white/60;
+  }
+
+  /* Valores largos (TXT, DKIM): salto de línea en lugar de desplazamiento */
+  .data-table td.cell-wrap {
+    @apply min-w-[16rem] whitespace-normal break-all;
+  }
+
+  /* Cadena CNAME: nodos enlazados por flechas */
+  .chain {
+    @apply flex flex-wrap items-center gap-2 font-mono text-sm;
+  }
+  .chain-node {
+    @apply break-all rounded border border-white/15 px-2 py-1 text-white;
+  }
+  .chain-arrow {
+    @apply text-cyan-400;
+  }
+
   .kv {
     @apply mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_minmax(0,1fr)];
   }
@@ -211,15 +229,12 @@
   .raw-block {
     @apply mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-4 font-mono text-xs text-white/80;
   }
-  .drop-overlay {
-    @apply pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-cyan-400 bg-[#050810]/90 font-mono text-sm uppercase tracking-[0.08em] text-cyan-400;
-  }
 }
 
 
 /*
  * Impresión: hoja limpia, sin cabecera, pie, cursor ni fondo.
- * Si hay un análisis, se imprime solo el informe (con la anonimización elegida).
+ * Si hay un análisis, se imprime solo el informe.
  */
 @media screen {
   .print-only {

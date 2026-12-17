@@ -1,10 +1,11 @@
 /**
- * Ayudas para pintar resultados.
+ * Ayudas para pintar resultados. Copiadas de mailheader-rohdev y adaptadas.
  *
- * TODO el contenido que viene de las cabeceras se pinta con textContent: nunca innerHTML.
- * Las cabeceras de un phishing pueden traer HTML o scripts a propósito.
- * Ninguna URL ni dirección de las cabeceras se convierte en enlace.
+ * TODO lo que viene del DNS se pinta con textContent: nunca innerHTML.
+ * Un TXT lo escribe cualquiera y puede traer HTML o scripts a propósito.
+ * Ningún valor del DNS se convierte en enlace.
  */
+import type { Severity } from '../lib/findings';
 
 type Child = Node | string | null | undefined | false;
 
@@ -31,25 +32,6 @@ export function replace(container: Element | null, ...nodes: Child[]): void {
 
 export type StatusTone = 'pass' | 'fail' | 'warn' | 'muted' | 'info';
 
-/** Tono de color según el resultado de autenticación. */
-export function toneForResult(result: string): StatusTone {
-	switch (result.toLowerCase()) {
-		case 'pass':
-			return 'pass';
-		case 'fail':
-		case 'hardfail':
-		case 'permerror':
-			return 'fail';
-		case 'softfail':
-		case 'neutral':
-		case 'policy':
-		case 'softpass':
-			return 'warn';
-		default:
-			return 'muted';
-	}
-}
-
 // Nombres de clase literales: Tailwind solo genera las que encuentra escritas tal cual.
 const TONE_CLASS: Record<StatusTone, string> = {
 	pass: 'status-pass',
@@ -64,6 +46,17 @@ export function statusTag(label: string, tone: StatusTone): HTMLSpanElement {
 	return h('span', `status-tag ${TONE_CLASS[tone]}`, label.toUpperCase());
 }
 
+/** Etiquetas de las comprobaciones: OK, ERROR, AVISO, INFO y NO ENCONTRADO. */
+export const SEVERITY_TAG: Record<Severity, { label: string; tone: StatusTone }> = {
+	ok: { label: 'OK', tone: 'pass' },
+	error: { label: 'Error', tone: 'fail' },
+	warn: { label: 'Aviso', tone: 'warn' },
+	info: { label: 'Info', tone: 'muted' },
+	missing: { label: 'No encontrado', tone: 'muted' },
+};
+
+export const severityTag = (s: Severity) => statusTag(SEVERITY_TAG[s].label, SEVERITY_TAG[s].tone);
+
 /** Par clave-valor para una lista <dl class="kv">. */
 export function kv(dl: HTMLElement, label: string, value: Child | Child[], mono = true): void {
 	const dd = h('dd', mono ? null : 'font-sans');
@@ -73,4 +66,48 @@ export function kv(dl: HTMLElement, label: string, value: Child | Child[], mono 
 	}
 	if (!dd.childNodes.length) dd.textContent = '—';
 	dl.append(h('dt', null, label), dd);
+}
+
+/** Botón de copiar un valor concreto (lo atiende initCopyButtons). */
+export function copyButton(value: string, label: string): HTMLButtonElement {
+	const b = h('button', 'action-secondary shrink-0 px-2.5 py-1 text-xs', 'Copiar');
+	b.type = 'button';
+	b.dataset.copyText = value;
+	b.setAttribute('aria-label', label);
+	return b;
+}
+
+export interface Column {
+	label: string;
+	/** Celda de cabecera de fila (<th scope="row">). */
+	rowHeader?: boolean;
+	/** Valores largos: con salto de línea. */
+	wrap?: boolean;
+}
+
+/** Tabla accesible: <caption>, <th scope="col"> y <th scope="row">. */
+export function dataTable(caption: string, columns: Column[], rows: Child[][]): HTMLDivElement {
+	const table = h('table', 'data-table');
+	table.append(h('caption', null, caption));
+	const headRow = h('tr');
+	for (const c of columns) {
+		const th = h('th', null, c.label);
+		th.scope = 'col';
+		headRow.append(th);
+	}
+	table.append(h('thead', null, headRow));
+	const body = h('tbody');
+	for (const row of rows) {
+		const tr = h('tr');
+		row.forEach((cell, i) => {
+			const col = columns[i] ?? { label: '' };
+			const el = col.rowHeader ? h('th') : h('td', col.wrap ? 'cell-wrap' : null);
+			if (col.rowHeader) (el as HTMLTableCellElement).scope = 'row';
+			if (cell !== null && cell !== undefined && cell !== false) el.append(typeof cell === 'string' ? document.createTextNode(cell) : cell);
+			tr.append(el);
+		});
+		body.append(tr);
+	}
+	table.append(body);
+	return h('div', 'table-wrap', table);
 }

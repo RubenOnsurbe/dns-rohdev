@@ -1,0 +1,14 @@
+---
+// Registro de consultas en vivo, estilo terminal HUD: una línea por consulta.
+// «→ A example.com … 23 ms». Lo pinta scripts/query-log.ts con textContent.
+---
+
+<section aria-labelledby="log-title" class="query-log">
+	<div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
+		<h3 id="log-title" class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">Registro de consultas</h3>
+		<p id="log-counter" class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">0 / 60</p>
+	</div>
+	<ol id="query-log" class="query-log-list" aria-label="Consultas enviadas al resolutor">
+		<li class="query-line text-white/60">$ esperando una consulta</li>
+	</ol>
+</section>

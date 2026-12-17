@@ -1,0 +1,83 @@
+---
+// Buscador: dominio, resolutor, tipos de registro y aviso de privacidad.
+// No se consulta nada mientras se escribe: solo con «Consultar» o Intro.
+import { RESOLVERS, DEFAULT_RESOLVER } from '../data/resolvers';
+import { DEFAULT_TYPES, EXTRA_TYPES } from '../lib/records';
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+const defaultName = RESOLVERS.find((r) => r.id === DEFAULT_RESOLVER)?.name;
+---
+
+<form id="search-form" class={card} role="search" aria-labelledby="search-label" novalidate>
+	<div class="flex flex-wrap items-baseline justify-between gap-2">
+		<label id="search-label" for="domain-input" class="field-label">Dominio, URL, correo o IP</label>
+		<p class="signal">DNS sobre HTTPS</p>
+	</div>
+	<div class="mt-2 flex flex-col gap-3 sm:flex-row">
+		<input
+			id="domain-input"
+			type="text"
+			inputmode="url"
+			class="field font-mono"
+			placeholder="example.com"
+			autocomplete="off"
+			autocapitalize="off"
+			spellcheck="false"
+			maxlength="2048"
+			aria-describedby="domain-help domain-extracted domain-error"
+		/>
+		<button type="submit" id="search-submit" class="action shrink-0 px-6 py-3 text-base">Consultar</button>
+	</div>
+	<p id="domain-help" class="mt-2 text-sm text-white/60">
+		Escribe <span class="font-mono">example.com</span>, pega una URL o un correo (nos quedamos con el dominio) o una IP para su consulta inversa.
+	</p>
+	<p id="domain-extracted" class="mt-2 font-mono text-sm text-cyan-300" aria-live="polite" hidden></p>
+	<p id="domain-error" class="error-text" aria-live="assertive"></p>
+
+	<div id="confirm-box" class="notice mt-2" role="alertdialog" aria-labelledby="confirm-text" hidden>
+		<p id="confirm-text"></p>
+		<div class="mt-3 flex flex-wrap gap-2">
+			<button type="button" id="confirm-yes" class="action">Continuar</button>
+			<button type="button" id="confirm-no" class="action-secondary">Cancelar</button>
+		</div>
+	</div>
+
+	<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+		<fieldset>
+			<legend class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">Resolutor</legend>
+			<div class="mt-2 flex flex-wrap gap-2" id="resolver-group">
+				{
+					RESOLVERS.map((r) => (
+						<button type="button" class="segment" data-resolver={r.id} aria-pressed={r.id === DEFAULT_RESOLVER ? 'true' : 'false'}>
+							{r.name}
+						</button>
+					))
+				}
+			</div>
+		</fieldset>
+		<fieldset>
+			<legend class="font-mono text-xs uppercase tracking-[0.08em] text-white/60">Tipos de registro</legend>
+			<div class="mt-2 flex flex-wrap gap-2" id="type-group">
+				{
+					[...DEFAULT_TYPES, ...EXTRA_TYPES].map((t) => (
+						<button type="button" class="segment px-2.5 py-1.5 font-mono text-xs" data-type={t} aria-pressed={DEFAULT_TYPES.includes(t) ? 'true' : 'false'}>
+							{t}
+						</button>
+					))
+				}
+			</div>
+		</fieldset>
+	</div>
+
+	<div class="form-footer mt-6">
+		<p id="privacy-note" class="max-w-prose text-sm text-white/80">
+			Lo único que sale de tu navegador es el nombre que consultas y el tipo de registro, y solo hacia el resolutor elegido
+			(<span id="privacy-resolver" class="font-medium text-white">{defaultName}</span>). rohdev.es no ve ni guarda tus consultas.
+			<a href="/privacidad" class="text-cyan-400 hover:underline">Más detalles</a>
+		</p>
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id="share-link" class="action-secondary" disabled>Copiar enlace</button>
+			<button type="button" id="clear-all" class="action-secondary">Borrar todo</button>
+		</div>
+	</div>
+	<p class="mt-2 text-xs text-white/60">«Copiar enlace» pone el dominio en el enlace, detrás de #. No lo compartas si es un nombre interno.</p>
+</form>

@@ -1,8 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import DomainSearch from '../components/DomainSearch.astro';
+import QueryLog from '../components/QueryLog.astro';
+import RecordTables from '../components/RecordTables.astro';
+
+const tabs = [
+	{ id: 'registros', label: 'Registros', title: 'Registros DNS', empty: 'Consulta un dominio para ver sus registros.' },
+	{ id: 'correo', label: 'Correo', title: 'Diagnóstico de correo', empty: 'Consulta un dominio para revisar su MX, SPF, DKIM y DMARC.' },
+	{ id: 'proveedores', label: 'Microsoft 365 / Google', title: 'Microsoft 365 y Google Workspace', empty: 'Consulta un dominio para revisar su configuración de Microsoft 365 o Google Workspace.' },
+	{ id: 'comparar', label: 'Comparar', title: 'Comparar resolutores', empty: 'Consulta un dominio para comparar lo que responde cada resolutor.' },
+];
 
 const sectionClass = 'mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24';
 const eyebrowClass = 'font-mono text-sm uppercase tracking-[0.08em] text-cyan-500';
+const h2Class = 'mt-4 text-3xl font-bold md:text-4xl';
+const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60';
 ---
 
 <Layout
@@ -10,8 +22,74 @@ const eyebrowClass = 'font-mono text-sm uppercase tracking-[0.08em] text-cyan-50
 	description="Consulta los registros DNS de un dominio y revisa su correo: SPF, DKIM, DMARC, MX y la configuración de Microsoft 365 o Google Workspace. Con DNS sobre HTTPS desde tu navegador."
 >
 	<section id="consultar" class={sectionClass}>
-		<p class={eyebrowClass}>$ dig example.com ANY</p>
+		<p id="hero-cmd" class={eyebrowClass}>$ dig example.com ANY</p>
 		<h1 class="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-5xl">Consulta DNS y diagnóstico de correo</h1>
-		<p class="mt-4 max-w-prose text-white/80">En construcción.</p>
+		<p class="mt-4 max-w-prose text-white/80">
+			Mira los registros DNS de un dominio y descubre por qué su correo acaba en spam: MX, SPF, DKIM, DMARC y la configuración de Microsoft 365 o Google Workspace.
+		</p>
+		<p id="shared-hint" class="notice mt-6 max-w-prose" hidden>
+			Has abierto un enlace con un dominio. No se ha consultado nada todavía: pulsa «Consultar» cuando quieras.
+		</p>
+		<div class="mt-10">
+			<DomainSearch />
+		</div>
 	</section>
+
+	<section id="resultados" aria-labelledby="results-heading" aria-busy="false" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-16 md:px-6 md:pb-24">
+		<p id="results-signal" class={eyebrowClass} role="status" aria-live="polite">ESPERANDO UNA CONSULTA</p>
+		<h2 id="results-heading" class={h2Class}>Resultado</h2>
+
+		<div id="resolver-fallback" class="notice mt-6" hidden>
+			<p id="fallback-text"></p>
+			<button type="button" id="fallback-retry" class="action mt-3">Repetir con otro resolutor</button>
+		</div>
+		<p id="resolver-switched" class="notice mt-6" role="status" hidden></p>
+
+		<div class="mt-8">
+			<QueryLog />
+		</div>
+
+		<div id="herramienta-tabs" class="mt-8 flex scroll-mt-24 flex-wrap items-center justify-between gap-4">
+			<div role="tablist" aria-label="Resultados de la consulta" class="flex flex-wrap gap-2">
+				{
+					tabs.map((tab, i) => (
+						<button
+							type="button"
+							role="tab"
+							id={`tab-${tab.id}`}
+							data-panel={tab.id}
+							aria-controls={tab.id}
+							aria-selected={i === 0 ? 'true' : 'false'}
+							tabindex={i === 0 ? 0 : -1}
+							class="segment"
+						>
+							{tab.label}
+						</button>
+					))
+				}
+			</div>
+		</div>
+
+		{
+			tabs.map((tab, i) => (
+				<div id={tab.id} role="tabpanel" aria-labelledby={`tab-${tab.id}`} class="mt-8 scroll-mt-24" hidden={i !== 0}>
+					<h2 class="sr-only">{tab.title}</h2>
+					<p data-empty class={emptyClass}>{tab.empty}</p>
+					<div data-results hidden>
+						{tab.id === 'registros' && <RecordTables />}
+					</div>
+				</div>
+			))
+		}
+	</section>
+
+	<p id="copy-live" class="sr-only" aria-live="polite"></p>
 </Layout>
+
+<script>
+	import { initCopyButtons } from '../scripts/dom';
+	import '../scripts/tabs';
+	import '../scripts/app';
+
+	initCopyButtons();
+</script>
