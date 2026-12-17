@@ -5,6 +5,8 @@ import QueryLog from '../components/QueryLog.astro';
 import RecordTables from '../components/RecordTables.astro';
 import MailDiagnostics from '../components/MailDiagnostics.astro';
 import ProviderChecks from '../components/ProviderChecks.astro';
+import ResolverCompare from '../components/ResolverCompare.astro';
+import ExportPanel from '../components/ExportPanel.astro';
 
 const tabs = [
 	{ id: 'registros', label: 'Registros', title: 'Registros DNS', empty: 'Consulta un dominio para ver sus registros.' },
@@ -81,11 +83,18 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 						{tab.id === 'registros' && <RecordTables />}
 						{tab.id === 'correo' && <MailDiagnostics />}
 						{tab.id === 'proveedores' && <ProviderChecks />}
+						{tab.id === 'comparar' && <ResolverCompare />}
 					</div>
 				</div>
 			))
 		}
+		<div data-results hidden>
+			<ExportPanel />
+		</div>
 	</section>
+
+	<!-- Hoja de impresión: solo el informe. -->
+	<pre id="print-report" class="print-only"></pre>
 
 	<p id="copy-live" class="sr-only" aria-live="polite"></p>
 </Layout>
@@ -96,6 +105,8 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 	import '../scripts/app';
 	import '../scripts/mail';
 	import '../scripts/providers-tab';
+	import '../scripts/compare-tab';
+	import '../scripts/export';
 
 	initCopyButtons();
 </script>
