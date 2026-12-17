@@ -18,7 +18,7 @@ function worst(findings: Finding[], fallback: Severity = 'ok'): Severity {
 function findingList(findings: Finding[], showArea = false): HTMLUListElement {
 	const ul = h('ul', 'mt-4 space-y-2');
 	for (const f of findings) {
-		ul.append(h('li', 'flex items-start gap-3 text-sm text-white/80', severityTag(f.severity), showArea ? h('span', 'chip shrink-0', f.area) : null, h('span', null, f.message)));
+		ul.append(h('li', 'flex flex-wrap items-start gap-x-3 gap-y-1 text-sm text-white/80', severityTag(f.severity), showArea ? h('span', 'chip shrink-0', f.area) : null, h('span', 'min-w-0 basis-full sm:basis-0 sm:flex-1', f.message)));
 	}
 	return ul;
 }
